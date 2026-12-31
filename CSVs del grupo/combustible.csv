@@ -1,0 +1,4 @@
+unidad,capacidad_tanque_l,combustible_actual_l,consumo_l_km
+U01,280,180,0.95
+U02,150,50,0.76
+U03,200,100,0.76
