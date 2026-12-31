@@ -51,7 +51,11 @@ try {
     $texto = [IO.File]::ReadAllText((Join-Path $hs '4.2.1-4.2.2, 4.2.6-4.2.7 y Adicionales - Analisis del grupo.hs'))
     if ([regex]::Matches($texto,[regex]::Escape('module Main (main) where')).Count -ne 1) { throw 'Revise la cabecera del programa Haskell.' }
     [IO.File]::WriteAllText((Join-Path $fuentes 'ProgramaGrupoEnlace.hs'),$texto.Replace('module Main (main) where','module ProgramaGrupoEnlace where'),[Text.UTF8Encoding]::new($false))
-    & $ghc --make @(Fuentes-Haskell -Carpeta $hs) -O0 -Wall -Werror -static -optl-static -fno-gen-manifest -fno-embed-manifest ('-i'+$hs) ('-i'+$fuentes) -outputdir $fuentes -main-is PaqueteHaskell.main (Join-Path $hs 'PaqueteHaskell.hs') -o (Join-Path $hs 'build/programa_haskell.exe')
+    # Las rutas relativas evitan incluir la carpeta personal en los mensajes de GHC.
+    Set-Location $hs
+    $enlace = [IO.Path]::GetRelativePath($hs,$fuentes)
+    & $ghc --make @(Fuentes-Haskell -Carpeta '.') -O0 -Wall -Werror -static -optl-static -fno-gen-manifest -fno-embed-manifest '-i.' ('-i'+$enlace) -outputdir $enlace -main-is PaqueteHaskell.main 'PaqueteHaskell.hs' -o 'build/programa_haskell.exe'
+    Set-Location $paquete
     if ($LASTEXITCODE -ne 0) { throw 'No compilo Haskell para el paquete.' }
 
     # Los dos accesos visibles preparan el mismo programa interno y sus rutas.
